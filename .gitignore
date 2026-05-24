@@ -1,0 +1,25 @@
+# Upstream LEZ repo clone (reference only, not part of this RFC)
+lez-repo/
+
+# Build artifacts (none expected in a docs-only repo, but defensive)
+target/
+node_modules/
+.next/
+out/
+dist/
+build/
+*.wasm
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+Thumbs.db
+
+# Local secrets (none expected, defensive)
+.env
+.env.local
+*.pem
+*.key
