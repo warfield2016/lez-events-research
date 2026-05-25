@@ -1,0 +1,29 @@
+[package]
+name = "lez-events-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Canonical encoder/decoder for the LEZ structured event wire format. Reference implementation accompanying the design RFC at github.com/warfield2016/lez-events-research."
+repository = "https://github.com/warfield2016/lez-events-research"
+keywords = ["lez", "logos", "risc0", "events", "zkvm"]
+categories = ["encoding", "no-std"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+borsh = { version = "1.5", default-features = false, features = ["derive"] }
+blake3 = { version = "1.5", default-features = false }
+
+[dev-dependencies]
+hex = "0.4"
+
+[features]
+default = ["std"]
+std = ["borsh/std", "blake3/std"]
+
+[profile.release]
+opt-level = "z"      # optimize for size (matters for WASM)
+lto = true
+codegen-units = 1
+strip = true

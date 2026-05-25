@@ -1,0 +1,100 @@
+# Changelog
+
+All notable changes to this project are documented in this file. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] — 2026-05-25
+
+The initial public release: design RFC + reference decoder + interactive demo.
+
+### What this release is
+
+A complete design analysis of the LEZ structured-event problem space, plus a
+working reference decoder (Rust + JavaScript) that proves the wire format is
+buildable. It is **not** a competing implementation of [LP-0012](https://github.com/logos-co/lambda-prize/blob/main/prizes/LP-0012.md) — that prize was awarded to [bristinWild](https://github.com/bristinWild) on 2026-03-24. It is reference material for future LEZ-adjacent work (especially [LP-0011 Rust SDK](https://github.com/logos-co/lambda-prize/blob/main/prizes/LP-0011.md) when it opens) and a credibility artifact for cross-layer architecture thinking.
+
+### What this release is not
+
+- Not a full LP-0012-style submission — the emitter side (`emit_event!` macro), sequencer integration, demo program, indexer, and cycle benchmarks are designed but not implemented. See [`docs/18_SUBMISSION_CHECKLIST.md`](docs/18_SUBMISSION_CHECKLIST.md) for the gap analysis.
+- Not affiliated with IFT / Logos.
+
+### Added
+
+#### Documentation (18 design docs in `docs/`)
+
+- **`00_EXECUTIVE_SUMMARY.md`** — Thesis and historical win strategy.
+- **`01_LEZ_DEEP_DIVE.md`** — NSSA, RISC0 zkVM, program model.
+- **`02_PRIOR_ART.md`** — Solana, Ethereum, Cosmos, Anchor, NEAR, Substrate event models.
+- **`03_EVENT_SYSTEM_DESIGN.md`** — Locked design decisions for the v1 architecture.
+- **`04_FAILURE_SEMANTICS.md`** — The "emit then fail" central technical problem.
+- **`05_WIRE_FORMAT_SPEC.md`** — Canonical wire format specification.
+- **`06_RUST_SDK_API.md`** — Rust SDK design (emitter side).
+- **`07_RUNTIME_INTEGRATION.md`** — Sequencer + RPC + storage changes.
+- **`08_REFERENCE_INDEXER.md`** — Minimal indexer design.
+- **`09_TESTING_PLAN.md`** — Success-criteria-to-test mapping.
+- **`10_CU_COST_BENCHMARK.md`** — Cycle-cost measurement methodology.
+- **`11_DEMO_SCRIPT.md`** — End-to-end demo plan.
+- **`12_VIDEO_OUTLINE.md`** — Narrated walkthrough plan.
+- **`13_RISK_ANALYSIS.md`** — Risk register with mitigations.
+- **`14_SPRINT_PLAN.md`** — Day-by-day execution plan (historical).
+- **`15_WIN_PROBABILITY.md`** — Honest competitive assessment (historical).
+- **`16_ECOSYSTEM_FIT.md`** — Cross-layer architecture revision after reviewing [build.logos.co](https://build.logos.co/). Identifies how events should compose with Logos Storage (Codex) and Messaging (Waku) via Logos Core. Proposes a content-addressed CID, two-tier discriminants, size-bucketed private-mode events.
+- **`17_DEPLOYMENT_PLAN.md`** — GitHub + Vercel deployment plan.
+- **`18_SUBMISSION_CHECKLIST.md`** — Item-by-item gap analysis by submission destination.
+
+#### Rust reference implementation (`code/lez-events-core/`)
+
+- `EventRecord` struct with `discriminant: u32`, `sequence: u32`, `payload: Vec<u8>`.
+- `EventStream::{Success, Failure}` enum with optional failure reason.
+- `SUCCESS_SENTINEL = 0x600D_E5E5` and `FAILURE_SENTINEL = 0xDEAD_FA11` (matches bristinWild's design).
+- `encode_stream()` — produces a journal-ready byte stream.
+- `decode_journal()` — round-trips encoded streams; returns `NoEventStream` cleanly when a journal does not begin with one of the sentinels (legacy ProgramOutput detection).
+- `event_cid()` — derives an 8-byte canonical identifier suitable for cross-layer (Blockchain/Storage/Messaging) routing.
+- 11 unit tests covering round-trip, sequence-gap detection, payload-size limits, sentinel pinning, CID determinism, legacy-journal handling.
+- no_std-compatible (via `std` feature flag).
+- MIT licensed.
+
+#### JavaScript port (`site/decoder.js`)
+
+- Byte-for-byte equivalent of the Rust decoder.
+- Pure browser code, no build step.
+- Borsh decoding via hand-written `Cursor` class.
+- 6 conformance tests passing against Rust-generated fixtures.
+
+#### Static interactive demo (`site/`)
+
+- Single-page HTML demo at `index.html`.
+- Hex input, decoded-frames output with UTF-8 rendering, badges per outcome.
+- Six example fixtures loadable via one click.
+- Live spec-conformance results displayed on every page load.
+- Dark-mode-aware styling.
+- Deployed to GitHub Pages automatically via `.github/workflows/pages.yml`.
+- Vercel-compatible (`site/vercel.json` included; `vercel --prod` from `site/` deploys without modification).
+
+#### CI
+
+- `.github/workflows/ci.yml` — Rust test suite + fixture-drift check + JS conformance.
+- `.github/workflows/pages.yml` — Auto-deploy of `site/` to GitHub Pages on push to main.
+
+### Design highlights
+
+- **Two-implementation conformance pattern.** The Rust crate is the canonical spec; the JS port is the demo runtime. Conformance is validated on every CI run via fixtures generated by the Rust crate and verified by the JS decoder. Drift between the two breaks CI before users see it.
+- **Cross-layer CID derivation.** Events have a deterministic 8-byte identifier (`BLAKE3("lez-event:" || program_id || discriminant_le || payload)[..8]`) suitable as a primary key across Logos Blockchain (LEZ RPC), Storage (Codex blocks), and Messaging (Waku topics). This is the proposed evolution beyond bristinWild's v1.
+- **Sentinel-first decoding.** A legacy ProgramOutput journal (no event stream) returns `NoEventStream` cleanly, allowing the host to fall back to the legacy decode path without bricking on a Borsh error.
+
+### Known limitations
+
+- The emitter side (`emit_event!` macro, panic hook, derive macro) is designed in `docs/06_RUST_SDK_API.md` but not yet implemented.
+- No sequencer integration; events are decoded from journals but the path from a LEZ program to the journal does not yet exist in this repo (it exists in bristinWild's winning implementation).
+- The demo decodes synthetic fixtures, not output from real LEZ program execution.
+- Cycle benchmarks are designed but not measured.
+- No narrated video walkthrough (required for any λPrize submission).
+
+See [`docs/18_SUBMISSION_CHECKLIST.md`](docs/18_SUBMISSION_CHECKLIST.md) for the full gap analysis.
+
+### Acknowledgments
+
+- The LP-0012 prize specification, success criteria, and prize structure are the work of the [IFT / Logos team](https://logos.co).
+- The winning implementation referenced extensively in this package is the work of [bristinWild](https://github.com/bristinWild).
+- The cross-layer architecture insights in `docs/16_ECOSYSTEM_FIT.md` derive from [build.logos.co](https://build.logos.co/), the [Logos tech stack page](https://logos.co/tech-stack), and the [Lambda Prize README](https://github.com/logos-co/lambda-prize).
+
+[0.1.0]: https://github.com/warfield2016/lez-events-research/releases/tag/v0.1.0

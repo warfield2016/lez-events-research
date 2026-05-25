@@ -1,6 +1,19 @@
-# LEZ Structured Events — Design Research Package
+# LEZ Structured Events — Design RFC + Reference Implementation
 
-A complete design RFC for structured events in the [Logos Execution Zone (LEZ)](https://github.com/logos-blockchain/logos-execution-zone). Independently developed in May 2026 as research toward [LP-0012](https://github.com/logos-co/lambda-prize/blob/main/prizes/LP-0012.md), and retained here as a public design reference for future LEZ-adjacent work.
+[![CI](https://github.com/warfield2016/lez-events-research/actions/workflows/ci.yml/badge.svg)](https://github.com/warfield2016/lez-events-research/actions/workflows/ci.yml)
+[![Pages](https://github.com/warfield2016/lez-events-research/actions/workflows/pages.yml/badge.svg)](https://warfield2016.github.io/lez-events-research/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**🔗 Live interactive demo:** <https://warfield2016.github.io/lez-events-research/>
+
+A complete design RFC for structured events in the [Logos Execution Zone (LEZ)](https://github.com/logos-blockchain/logos-execution-zone), with a working reference implementation. Independently developed in May 2026 as research toward [LP-0012](https://github.com/logos-co/lambda-prize/blob/main/prizes/LP-0012.md), and retained here as a public design reference for future LEZ-adjacent work.
+
+## What's in the box
+
+- **[`docs/`](docs/)** — 18-doc design package: architecture, wire format spec, failure semantics, SDK API, runtime integration, indexer, testing, cycle costs, demo, risk analysis, sprint plan, ecosystem fit, deployment
+- **[`code/lez-events-core/`](code/lez-events-core/)** — Rust crate (no_std-compatible) with encoder/decoder, 11 unit tests, and a CID derivation suitable for cross-layer (Blockchain/Storage/Messaging) identity
+- **[`site/`](site/)** — Static demo site: paste hex journal bytes, see decoded frames in your browser. JS decoder is byte-for-byte equivalent to the Rust canonical implementation (validated on every CI run)
+- **[`.github/workflows/`](.github/workflows/)** — CI for Rust tests + JS conformance + auto-deploy of the demo to GitHub Pages
 
 ## Status
 

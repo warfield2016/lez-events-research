@@ -1,0 +1,11 @@
+{
+  "name": "lez-events-decoder-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Static-site interactive demo for the LEZ structured event wire format. No build step; serve as-is.",
+  "scripts": {
+    "test": "node test.js",
+    "serve": "python3 -m http.server 8000"
+  }
+}

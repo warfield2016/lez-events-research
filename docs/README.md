@@ -71,6 +71,7 @@ If you have **two hours**, read the whole package in order.
 | 15 | [Win Probability](15_WIN_PROBABILITY.md) | Honest competitive analysis |
 | 16 | [Ecosystem Fit](16_ECOSYSTEM_FIT.md) | **POST-HOC REVISION:** cross-layer architecture re-evaluation after reading build.logos.co; both v1 designs were ecosystem-narrow |
 | 17 | [Deployment Plan](17_DEPLOYMENT_PLAN.md) | **DEFERRED:** GitHub + Vercel deployment plan — fires when a core product exists (today: only docs do) |
+| 18 | [Submission Checklist](18_SUBMISSION_CHECKLIST.md) | Gap analysis: what's done vs what's needed before submission, organized by destination (community RFC / v0.1.0 release / LP-0011 / LP-0012 v2) |
 
 ## Source artifacts
 
